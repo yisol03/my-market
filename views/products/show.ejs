@@ -1,0 +1,159 @@
+<%- include('../partials/header') %>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <% if(product.images && product.images.length) { %>
+            <div id="productCarousel" class="carousel slide" data-bs-ride="carousel">
+                <div class="carousel-indicators">
+                    <% product.images.forEach((img, i) => { %>
+                    <button type="button" data-bs-target="#productCarousel" data-bs-slide-to="<%= i %>" class="<%= i === 0 ? 'active' : '' %>" aria-current="true"></button>
+                    <% }) %>
+                </div>
+                <div class="carousel-inner">
+                    <% product.images.forEach((img, i) => { %>
+                    <div class="carousel-item <%= i === 0 ? 'active' : '' %>">
+                        <img src="<%= img.url %>" class="d-block w-100" alt="">
+                    </div>
+                    <% }) %>
+                </div>
+                <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Previous</span>
+                </button>
+                <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                    <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                    <span class="visually-hidden">Next</span>
+                </button>
+            </div>
+            <% } else { %>
+                <img src="" class="card-img-top" alt="No Image Available" />
+            <% } %>
+            <div class="card-body">
+                <h5 class="card-title">
+                    <%= product.name %>
+                    <% if(product.status === '판매중') { %>
+                        <span class="badge bg-success"><%= product.status %></span>
+                    <% } else if (product.status === '예약중') { %>
+                        <span class="badge bg-warning"><%= product.status %></span>
+                    <% } else { %>
+                        <span class="badge bg-secondary"><%= product.status %></span>
+                    <% } %>
+                </h5>
+                <p class="card-text"><%= product.description %></p>
+            </div>
+            <ul class="list-group list-group-flush">
+                <li class="list-group-item text-muted">카테고리: <%= product.category %></li>
+                <li class="list-group-item text-muted">거래 지역: <%= product.location %></li>
+                <li class="list-group-item"><%= product.price.toLocaleString() %>원</li>
+                <li class="list-group-item">판매자: <a href="/users/<%= product.author._id %>"><%= product.author.username %></a></li>
+            </ul>
+            <div class="card-body">
+                <% if (currentUser) { %>
+                    <% const isLiked = currentUser && product.likes.some(like => (like.user && like.user.equals(currentUser._id)) || like.equals(currentUser._id)); %>
+                    <form action="/products/<%= product._id %>/like" method="POST" class="d-inline">
+                        <button type="submit" class="btn <%= isLiked ? 'btn-danger' : 'btn-outline-danger' %> btn-sm">
+                            <i class="bi bi-heart-fill"></i> <%= isLiked ? '찜 취소' : '찜하기' %>
+                        </button>
+                    </form>
+                <% } %>
+                <span class="text-muted ms-2"><%= product.likes.length %>명이 이 상품을 찜했습니다.</span>
+            </div>
+            <% if(currentUser && !product.author.equals(currentUser._id)) { %>
+            <div class="card-body">
+                <form action="/conversations" method="POST">
+                    <input type="hidden" name="receiverId" value="<%= product.author._id %>">
+                    <button class="btn btn-success">판매자에게 쪽지 보내기</button>
+                </form>
+            </div>
+            <% } %>
+
+            <% 
+            if (currentUser && product.status === '거래완료') {
+                const isSeller = product.author.equals(currentUser._id);
+                const isBuyer = product.buyer && product.buyer._id.toString() === currentUser._id.toString();
+                
+                if (isSeller || isBuyer) {
+                    const alreadyReviewed = reviews.some(review => review.reviewer.equals(currentUser._id));
+                    
+                    if (!alreadyReviewed) {
+            %>
+                        <div class="card-body border-top">
+                            <a href="/products/<%= product._id %>/review" class="btn btn-primary w-100">거래 후기 남기기</a>
+                        </div>
+            <% 
+                    }
+                }
+            } 
+            %>
+
+            <% if(currentUser && product.author.equals(currentUser._id)) { %>
+            <div class="card-body">
+                <a href="/products/<%= product._id %>/edit" class="btn btn-info btn-sm">수정</a>
+                <form action="/products/<%= product._id %>?_method=DELETE" method="POST" class="d-inline">
+                    <button class="btn btn-danger btn-sm">삭제</button>
+                </form>
+                <hr>
+                <form action="/products/<%= product._id %>/status?_method=PUT" method="POST" id="statusForm">
+                    <div class="input-group input-group-sm mb-2">
+                        <select name="status" id="statusSelect" class="form-select">
+                            <option value="판매중" <%= product.status === '판매중' ? 'selected' : '' %>>판매중</option>
+                            <option value="예약중" <%= product.status === '예약중' ? 'selected' : '' %>>예약중</option>
+                            <option value="거래완료" <%= product.status === '거래완료' ? 'selected' : '' %>>거래완료</option>
+                        </select>
+                        <button class="btn btn-outline-secondary">상태 변경</button>
+                    </div>
+                    <div id="buyer-input-group" class="input-group input-group-sm" style="display: none;">
+                        <span class="input-group-text">구매자 ID</span>
+                        <input type="text" name="buyerUsername" class="form-control" placeholder="구매자의 사용자 아이디를 입력하세요">
+                    </div>
+                </form>
+            </div>
+            <% } %>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <h2>댓글</h2>
+        <% if(currentUser) { %>
+        <form action="/products/<%= product._id %>/comments" method="POST" class="mb-3">
+            <div class="mb-3">
+                <label for="comment" class="form-label">댓글 작성</label>
+                <textarea class="form-control" name="text" id="comment" rows="3" required></textarea>
+            </div>
+            <button class="btn btn-success">등록</button>
+        </form>
+        <% } %> <% for(let comment of product.comments) { %>
+        <div class="card mb-3">
+            <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-muted"><a href="/users/<%= comment.author._id %>"><%= comment.author.username %></a></h6>
+                <p class="card-text"><%= comment.text %></p>
+                <% if(currentUser && comment.author.equals(currentUser._id)) { %>
+                <form action="/products/<%= product._id %>/comments/<%= comment._id %>?_method=DELETE" method="POST">
+                    <button class="btn btn-sm btn-danger">삭제</button>
+                </form>
+                <% } %>
+            </div>
+        </div>
+        <% } %>
+    </div>
+</div>
+
+<script>
+    const statusSelect = document.getElementById('statusSelect');
+    const buyerInputGroup = document.getElementById('buyer-input-group');
+    
+    function toggleBuyerInput() {
+        if (statusSelect.value === '거래완료') {
+            buyerInputGroup.style.display = 'flex';
+        } else {
+            buyerInputGroup.style.display = 'none';
+        }
+    }
+
+    // 페이지 로드 시 초기 상태 확인
+    toggleBuyerInput();
+
+    statusSelect.addEventListener('change', toggleBuyerInput);
+</script>
+
+<%- include('../partials/footer') %>

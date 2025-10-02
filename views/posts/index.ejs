@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1><%= boardType === 'announcement' ? '공지사항' : '일반 게시판' %></h1>
+        <a href="/posts/new?boardType=<%= boardType %>" class="btn btn-primary">새 글 작성</a>
+    </div>
+
+    <div class="list-group">
+        <% posts.forEach(post => { %>
+            <a href="/posts/<%= post._id %>" class="list-group-item list-group-item-action flex-column align-items-start">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">
+                        <%= post.title %>
+                        <% if ((new Date() - post.createdAt) < (24 * 60 * 60 * 1000)) { %>
+                            <span class="badge bg-primary ms-2">New</span>
+                        <% } %>
+                    </h5>
+                    <small><%= post.createdAt.toLocaleString() %></small>
+                </div>
+                <p class="mb-1">작성자: <%= post.author ? post.author.username : '알 수 없음' %></p>
+            </a>
+        <% }) %>
+    </div>
+
+    <% if (posts.length === 0) { %>
+        <div class="text-center mt-5">
+            <p>아직 게시물이 없습니다.</p>
+        </div>
+    <% } %>
+</div>
+
+<%- include('../partials/footer') %>

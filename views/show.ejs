@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="ko">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title><%= product.name %> - 상세 정보</title>
+    </head>
+    <body>
+        <h1><%= product.name %></h1>
+        <h2>가격: <%= product.price.toLocaleString() %>원</h2>
+        <p>설명: <%= product.description %></p>
+
+        <a href="/">목록으로 돌아가기</a>
+        <a href="/products/<%= product._id %>/edit">수정하기</a>
+    </body>
+</html>

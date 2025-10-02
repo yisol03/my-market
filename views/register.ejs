@@ -1,0 +1,73 @@
+<%- include('./partials/header') %>
+
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <h1 class="text-center">회원가입</h1>
+        <form action="/register" method="POST" id="registerForm">
+            <div class="mb-3">
+                <label class="form-label" for="username">아이디:</label>
+                <input class="form-control" type="text" id="username" name="username" required />
+                <div id="usernameFeedback" class="form-text"></div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="password">비밀번호:</label>
+                <input class="form-control" type="password" id="password" name="password" required />
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="passwordConfirm">비밀번호 확인:</label>
+                <input class="form-control" type="password" id="passwordConfirm" name="passwordConfirm" required />
+            </div>
+            <div class="d-grid">
+                <button class="btn btn-primary">가입하기</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    const registerForm = document.getElementById('registerForm');
+    const usernameInput = document.getElementById('username');
+    const usernameFeedback = document.getElementById('usernameFeedback');
+    const passwordInput = document.getElementById('password');
+    const passwordConfirmInput = document.getElementById('passwordConfirm');
+
+    // Password confirmation check
+    registerForm.addEventListener('submit', function (event) {
+        if (passwordInput.value !== passwordConfirmInput.value) {
+            alert('비밀번호가 일치하지 않습니다.');
+            event.preventDefault(); // Prevent form submission
+        }
+    });
+
+    // Username availability check
+    usernameInput.addEventListener('blur', async function () {
+        const username = this.value;
+        if (username.length > 0) {
+            try {
+                const response = await fetch('/users/check-username', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ username: username })
+                });
+                const data = await response.json();
+                if (data.available) {
+                    usernameFeedback.textContent = '사용 가능한 아이디입니다.';
+                    usernameFeedback.className = 'form-text text-success';
+                } else {
+                    usernameFeedback.textContent = '이미 사용 중인 아이디입니다.';
+                    usernameFeedback.className = 'form-text text-danger';
+                }
+            } catch (e) {
+                console.error('Username check failed', e);
+                usernameFeedback.textContent = '아이디 확인 중 오류가 발생했습니다.';
+                usernameFeedback.className = 'form-text text-danger';
+            }
+        } else {
+            usernameFeedback.textContent = '';
+        }
+    });
+</script>
+
+<%- include('./partials/footer') %>

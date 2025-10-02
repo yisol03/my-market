@@ -1,0 +1,22 @@
+<%- include('./partials/header') %>
+
+<div class="row">
+    <div class="col-md-6 offset-md-3">
+        <h1 class="text-center">비밀번호 재설정</h1>
+        <form action="/reset/<%= token %>" method="POST">
+            <div class="mb-3">
+                <label for="password" class="form-label">새 비밀번호</label>
+                <input type="password" name="password" id="password" class="form-control" required autofocus>
+            </div>
+            <div class="mb-3">
+                <label for="confirm" class="form-label">비밀번호 확인</label>
+                <input type="password" name="confirm" id="confirm" class="form-control" required>
+            </div>
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary">비밀번호 업데이트</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<%- include('./partials/footer') %>

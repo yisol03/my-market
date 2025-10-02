@@ -1,0 +1,68 @@
+<%- include('./partials/header') %>
+
+<div class="container mt-5">
+
+    <!-- 최신 상품 섹션 -->
+    <div class="mb-5">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2>최신 상품</h2>
+            <a href="/products" class="btn btn-outline-primary">더보기</a>
+        </div>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            <% products.forEach(product => { %>
+                <div class="col">
+                    <div class="card h-100">
+                        <% if (product.images && product.images.length) { %>
+                            <img src="<%= product.images[0].url %>" class="card-img-top" alt="<%= product.name %>" style="height: 200px; object-fit: cover;">
+                        <% } else { %>
+                            <img src="https://via.placeholder.com/300x200.png?text=No+Image" class="card-img-top" alt="No Image Available" style="height: 200px; object-fit: cover;">
+                        <% } %>
+                        <div class="card-body">
+                            <h5 class="card-title"><a href="/products/<%= product._id %>" class="text-decoration-none"><%= product.name %></a></h5>
+                            <p class="card-text"><%= product.price %>원</p>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- 공지사항 섹션 -->
+        <div class="col-md-6 mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4>공지사항</h4>
+                <a href="/posts?boardType=announcement" class="btn btn-sm btn-outline-secondary">더보기</a>
+            </div>
+            <div class="list-group">
+                <% announcements.forEach(post => { %>
+                    <a href="/posts/<%= post._id %>" class="list-group-item list-group-item-action">
+                        <%= post.title %>
+                        <small class="d-block text-muted"><%= post.createdAt.toLocaleDateString() %></small>
+                    </a>
+                <% }) %>
+                <% if (announcements.length === 0) { %><p class="text-muted">최신 공지사항이 없습니다.</p><% } %>
+            </div>
+        </div>
+
+        <!-- 자유게시판 섹션 -->
+        <div class="col-md-6 mb-5">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4>자유게시판</h4>
+                <a href="/posts?boardType=general" class="btn btn-sm btn-outline-secondary">더보기</a>
+            </div>
+            <div class="list-group">
+                <% posts.forEach(post => { %>
+                    <a href="/posts/<%= post._id %>" class="list-group-item list-group-item-action">
+                        <%= post.title %>
+                        <small class="d-block text-muted"><%= post.author.username %> | <%= post.createdAt.toLocaleDateString() %></small>
+                    </a>
+                <% }) %>
+                <% if (posts.length === 0) { %><p class="text-muted">최신 게시물이 없습니다.</p><% } %>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<%- include('./partials/footer') %>

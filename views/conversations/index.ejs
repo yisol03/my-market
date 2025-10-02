@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+    <h1 class="my-4">받은 쪽지함</h1>
+
+    <div class="list-group">
+        <% if(conversations && conversations.length) { %>
+            <% for(let conversation of conversations) { %>
+                <% const otherParticipant = conversation.participants.find(p => !p.equals(currentUser._id)); %>
+                <% if (otherParticipant) { %>
+                    <a href="/conversations/<%= conversation._id %>" class="list-group-item list-group-item-action">
+                        <div class="d-flex w-100 justify-content-between">
+                            <h5 class="mb-1">
+                                <%= otherParticipant.username %>님과의 대화
+                                <% if (conversation.lastMessage && conversation.lastMessage.receiver.equals(currentUser._id) && !conversation.lastMessage.isRead) { %>
+                                    <span class="badge bg-danger">New</span>
+                                <% } %>
+                            </h5>
+                            <small class="text-muted"><%= new Date(conversation.updatedAt).toLocaleString() %></small>
+                        </div>
+                        <% if (conversation.lastMessage) { %>
+                            <p class="mb-1"><%= conversation.lastMessage.sender.username %>: <%= conversation.lastMessage.body %></p>
+                        <% } else { %>
+                            <p class="mb-1 text-muted">아직 메시지가 없습니다.</p>
+                        <% } %>
+                    </a>
+                <% } %>
+            <% } %>
+        <% } else { %>
+            <p>아직 대화 내역이 없습니다.</p>
+        <% } %>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

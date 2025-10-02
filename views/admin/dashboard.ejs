@@ -1,0 +1,38 @@
+<%- include('../partials/header') %>
+
+<div class="container mt-4">
+    <h1>관리자 대시보드</h1>
+    <p>이곳에서 사이트의 주요 데이터를 확인하고 관리할 수 있습니다.</p>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">총 사용자 수</h5>
+                    <p class="card-text display-4"><%= totalUsers %></p>
+                    <a href="/admin/users" class="btn btn-primary">사용자 관리</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">총 상품 수</h5>
+                    <p class="card-text display-4"><%= totalProducts %></p>
+                    <a href="/admin/products" class="btn btn-primary">상품 관리</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h5 class="card-title">총 게시물 수</h5>
+                    <p class="card-text display-4"><%= totalPosts %></p>
+                    <a href="/admin/posts" class="btn btn-primary">게시물 관리</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

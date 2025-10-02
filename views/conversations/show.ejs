@@ -1,0 +1,98 @@
+<%- include('../partials/header') %>
+
+<div class="container">
+    <% const otherParticipant = conversation.participants.find(p => !p.equals(currentUser._id)); %>
+    <h1 class="my-4"><%= otherParticipant.username %>님과의 대화</h1>
+
+    <div class="card">
+        <div id="message-container" class="card-body" style="height: 400px; overflow-y: scroll;">
+            <div class="message-list">
+                <% for(let message of messages) { %>
+                    <% if(message.sender.equals(currentUser._id)) { %>
+                        <!-- Outgoing Message -->
+                        <div class="d-flex justify-content-end my-2">
+                            <div class="card bg-primary text-white" style="max-width: 70%;">
+                                <div class="card-body py-2 px-3">
+                                    <p class="mb-0"><%= message.body %></p>
+                                    <small class="text-light" style="font-size: 0.75rem;"><%= new Date(message.createdAt).toLocaleTimeString() %></small>
+                                </div>
+                            </div>
+                        </div>
+                    <% } else { %>
+                        <!-- Incoming Message -->
+                        <div class="d-flex justify-content-start my-2">
+                            <div class="card bg-light" style="max-width: 70%;">
+                                <div class="card-body py-2 px-3">
+                                    <p class="mb-0"><%= message.body %></p>
+                                    <small class="text-muted" style="font-size: 0.75rem;"><%= new Date(message.createdAt).toLocaleTimeString() %></small>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+                <% } %>
+            </div>
+        </div>
+        <div class="card-footer">
+            <form id="chat-form">
+                <div class="input-group">
+                    <input type="text" id="message-input" class="form-control" placeholder="메시지를 입력하세요..." autocomplete="off" required>
+                    <button class="btn btn-success">전송</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+    const socket = io();
+
+    const conversationId = "<%= conversation._id %>";
+    const senderId = "<%= currentUser._id %>";
+    const receiverId = "<%= otherParticipant._id %>";
+
+    // 1. 대화방에 참여
+    socket.emit('joinConversation', conversationId);
+
+    const messageContainer = document.getElementById('message-container');
+    const messageList = document.querySelector('.message-list');
+    const chatForm = document.getElementById('chat-form');
+    const messageInput = document.getElementById('message-input');
+
+    // 페이지 로드 시 스크롤 맨 아래로
+    messageContainer.scrollTop = messageContainer.scrollHeight;
+
+    // 2. 메시지 전송 처리
+    chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const body = messageInput.value;
+        if (body) {
+            socket.emit('chatMessage', { conversationId, senderId, receiverId, body });
+            messageInput.value = '';
+        }
+    });
+
+    // 3. 새로운 메시지 수신 처리
+    socket.on('newMessage', (message) => {
+        const isOutgoing = message.sender._id.toString() === senderId;
+        const messageElement = document.createElement('div');
+        
+        const cardClass = isOutgoing ? 'bg-primary text-white' : 'bg-light';
+        const justification = isOutgoing ? 'justify-content-end' : 'justify-content-start';
+        const timeClass = isOutgoing ? 'text-light' : 'text-muted';
+
+        messageElement.className = `d-flex ${justification} my-2`;
+        messageElement.innerHTML = `
+            <div class="card ${cardClass}" style="max-width: 70%;">
+                <div class="card-body py-2 px-3">
+                    <p class="mb-0">${message.body}</p>
+                    <small class="${timeClass}" style="font-size: 0.75rem;">${new Date(message.createdAt).toLocaleTimeString()}</small>
+                </div>
+            </div>
+        `;
+        messageList.appendChild(messageElement);
+        messageContainer.scrollTop = messageContainer.scrollHeight;
+    });
+</script>
+
+<%- include('../partials/footer') %>

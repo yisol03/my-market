@@ -1,0 +1,54 @@
+<%- include('../partials/header') %>
+
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title"><%= post.title %></h1>
+            <h6 class="card-subtitle mb-2 text-muted">
+                작성자: <%= post.author.username %> | 작성일: <%= post.createdAt.toLocaleString() %>
+            </h6>
+            <p class="card-text" style="white-space: pre-wrap;"><%= post.content %></p>
+
+            <% if(currentUser && (post.author.equals(currentUser._id) || currentUser.isAdmin)) { %>
+                <a href="/posts/<%= post._id %>/edit" class="btn btn-warning">수정</a>
+                <form action="/posts/<%= post._id %>?_method=DELETE" method="POST" class="d-inline" onsubmit="return confirm('정말로 이 게시물을 삭제하시겠습니까?');">
+                    <button class="btn btn-danger">삭제</button>
+                </form>
+            <% } %>
+            <a href="/posts?boardType=<%= post.boardType %>" class="btn btn-secondary">목록으로</a>
+        </div>
+    </div>
+
+    <hr>
+
+    <!-- Comments Section -->
+    <div class="mt-4">
+        <h3>댓글</h3>
+        <% if(currentUser) { %>
+            <form action="/posts/<%= post._id %>/comments" method="POST" class="mb-3">
+                <div class="mb-3">
+                    <textarea class="form-control" name="comment[text]" rows="3" placeholder="댓글을 입력하세요..." required></textarea>
+                </div>
+                <button class="btn btn-primary" type="submit">댓글 등록</button>
+            </form>
+        <% } else { %>
+            <p><a href="/login">로그인</a>하여 댓글을 남겨보세요.</p>
+        <% } %>
+
+        <div class="list-group">
+            <% post.comments.forEach(comment => { %>
+                <div class="list-group-item">
+                    <p class="mb-1"><%= comment.text %></p>
+                    <small>작성자: <%= comment.author.username %> <% if (comment.createdAt) { %>| <%= comment.createdAt.toLocaleString() %><% } %></small>
+                    <% if(currentUser && (comment.author.equals(currentUser._id) || currentUser.isAdmin)) { %>
+                        <form action="/posts/<%= post._id %>/comments/<%= comment._id %>?_method=DELETE" method="POST" class="d-inline float-end" onsubmit="return confirm('정말로 이 댓글을 삭제하시겠습니까?');">
+                            <button class="btn btn-sm btn-danger">삭제</button>
+                        </form>
+                    <% } %>
+                </div>
+            <% }) %>
+        </div>
+    </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,45 @@
+<%- include('./partials/header') %>
+
+<div class="container mt-5">
+    <h1 class="mb-4">나의 찜 목록</h1>
+
+    <% if (products.length > 0) { %>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+            <% products.forEach(product => { %>
+                <div class="col">
+                    <div class="card h-100">
+                        <% if (product.images && product.images.length) { %>
+                            <a href="/products/<%= product._id %>">
+                                <img src="<%= product.images[0].url %>" class="card-img-top" alt="<%= product.name %>" style="height: 200px; object-fit: cover;">
+                            </a>
+                        <% } else { %>
+                            <a href="/products/<%= product._id %>">
+                                <img src="https://via.placeholder.com/300x200.png?text=No+Image" class="card-img-top" alt="No Image Available" style="height: 200px; object-fit: cover;">
+                            </a>
+                        <% } %>
+                        <div class="card-body">
+                            <h5 class="card-title"><a href="/products/<%= product._id %>" class="text-decoration-none"><%= product.name %></a></h5>
+                            <p class="card-text"><%= product.price %>원</p>
+                        </div>
+                        <div class="card-footer">
+                            <% const likeInfo = product.likes.find(like => (like.user && like.user.equals(currentUser._id)) || like.equals(currentUser._id)); %>
+                            <% if (likeInfo && likeInfo.createdAt) { %>
+                                <small class="text-muted">찜한 날짜: <%= new Date(likeInfo.createdAt).toLocaleDateString() %></small>
+                            <% } else { %>
+                                <small class="text-muted">찜한 날짜 정보 없음</small>
+                            <% } %>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        </div>
+    <% } else { %>
+        <div class="text-center mt-5">
+            <h3>찜한 상품이 없습니다.</h3>
+            <p class="lead">마음에 드는 상품을 찜해보세요!</p>
+            <a href="/products" class="btn btn-primary">상품 보러가기</a>
+        </div>
+    <% } %>
+</div>
+
+<%- include('./partials/footer') %>

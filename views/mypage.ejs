@@ -1,0 +1,47 @@
+<%- include('partials/header') %>
+
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <h1 class="my-4">마이페이지</h1>
+            <div class="card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">내 정보</h5>
+                    <p><strong>사용자 이름:</strong> <%= currentUser.username %></p>
+                    <p><strong>이메일:</strong> <%= currentUser.email %></p>
+                    <% if (currentUser.location) { %>
+                        <p><strong>선호 지역:</strong> <%= currentUser.location %></p>
+                    <% } %>
+                </div>
+            </div>
+
+            <h2 class="my-4">내가 등록한 상품</h2>
+            <div class="row row-cols-1 row-cols-md-3 g-4">
+                <% if(products.length > 0) { %>
+                    <% for(let product of products) { %>
+                        <div class="col">
+                            <div class="card h-100">
+                                <% if(product.images && product.images.length) { %>
+                                    <img src="<%= product.images[0].url %>" class="card-img-top" alt="<%= product.name %>" style="height: 200px; object-fit: cover;">
+                                <% } else { %>
+                                    <img src="https://via.placeholder.com/300x200.png?text=No+Image" class="card-img-top" alt="No Image" style="height: 200px; object-fit: cover;">
+                                <% } %>
+                                <div class="card-body">
+                                    <h5 class="card-title"><%= product.name %></h5>
+                                    <p class="card-text"><%= (product.price || 0).toLocaleString() %>원</p>
+                                    <a href="/products/<%= product._id %>" class="btn btn-primary">자세히 보기</a>
+                                </div>
+                            </div>
+                        </div>
+                    <% } %>
+                <% } else { %>
+                    <div class="col">
+                        <p>아직 등록한 상품이 없습니다.</p>
+                    </div>
+                <% } %>
+            </div>
+        </div>
+    </div>
+</div>
+
+<%- include('partials/footer') %>
